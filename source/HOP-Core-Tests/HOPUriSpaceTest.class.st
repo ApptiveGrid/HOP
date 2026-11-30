@@ -92,7 +92,68 @@ HOPUriSpaceTest >> testRegisterSegmentSignalsOnDuplicateOperationRegistration [
 ]
 
 { #category : 'tests' }
-HOPUriSpaceTest >> testVariableSegment [ 
+HOPUriSpaceTest >> testSegmentAndMethodForResourceAndOperationAnswersTheSegmentAndTheHttpMethod [
+	| space answer |
+	space := self uriSpaceWithObjects.
+	answer := space
+		segmentAndMethodForResource: HOPUriBuildObject new
+		andOperation: HOPTestOperationMapping.
+	self assert: answer first identicalTo: (space / #api / #objects / #objectId / #entries).
+	self assert: answer second equals: #post
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> testSegmentAndMethodForResourceAndOperationSignalsKeyNotFoundForAnOperationThatIsNotThere [
+	"the key is the segment of the resource together with the operation"
+	| space key |
+	space := self uriSpaceWithObjects.
+	key := [
+		space
+			segmentAndMethodForResource: HOPUriBuildObject new
+			andOperation: HOPTestMapping.
+		nil ]
+			on: KeyNotFound
+			do: [ :error | error key ].
+	self assert: key size equals: 2.
+	self assert: key first identicalTo: (space segmentForResource: HOPUriBuildObject new).
+	self assert: key second identicalTo: HOPTestMapping
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> testSegmentsForResourceTypeAnswersTheSegmentsAClassIsCanonicalAt [
+	| space segments |
+	space := self uriSpaceWithObjects.
+	segments := space segmentsForResourceType: HOPUriBuildObject.
+	self assert: segments size equals: 1.
+	self assert: segments first identicalTo: (space / #api / #objects / #objectId)
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> testSegmentsForResourceTypeSignalsKeyNotFoundForAClassThatIsNotThere [
+	| space key |
+	space := self uriSpaceWithObjects.
+	key := [
+		space segmentsForResourceType: HOPUriBuildItem.
+		nil ]
+			on: KeyNotFound
+			do: [ :error | error key ].
+	self assert: key identicalTo: HOPUriBuildItem
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> testVariableAtSignalsKeyNotFoundForANameThatIsNotThere [
+	| match key |
+	match := self newRouteMatcher matchUri: '/api/first123/items/4321' asZnUrl.
+	key := [
+		match variableAt: #notThere.
+		nil ]
+			on: KeyNotFound
+			do: [ :error | error key ].
+	self assert: key equals: #notThere
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> testVariableSegment [
 	| matcher value uri match |
 	matcher := self newRouteMatcher.
 	uri := '/api/first123/items/4321' asZnUrl.
@@ -104,7 +165,27 @@ HOPUriSpaceTest >> testVariableSegment [
 ]
 
 { #category : 'tests' }
-HOPUriSpaceTest >> uriSpace [ 
+HOPUriSpaceTest >> uriSpace [
 	^ uriSpace ifNil: [
 		uriSpace := HOPTestUriSpace new build ]
+]
+
+{ #category : 'tests' }
+HOPUriSpaceTest >> uriSpaceWithObjects [
+	"objects have their canonical place at /api/objects/{objectId}, an operation hangs below"
+	| api space |
+	api := #api asHOPSegment.
+	space := (HOPUriSpace /+ api) root.
+	api /+ #objects
+		/+ (HOPVariableSegment new
+			name: #objectId;
+			segmentNameSelector: #id;
+			resolveClass: HOPUriBuildObject;
+			beCanonical;
+			yourself)
+			/+ #entries @@ (#POST -> HOPTestOperationMapping).
+	space
+		buildInstanceMap;
+		buildOperationSegments.
+	^ space
 ]
