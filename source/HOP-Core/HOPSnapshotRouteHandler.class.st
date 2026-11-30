@@ -87,8 +87,8 @@ HOPSnapshotRouteHandler >> path: aFileReference [
 HOPSnapshotRouteHandler >> snapshotPath: segments into: aDirectoryName [
 	"Ein Aufruf, dessen Pfad mit diesen Segmenten beginnt, wird in das Verzeichnis
 	aDirectoryName unter path mitgeschnitten, eine Datei je Aufruf. Die erste passende
-	Regel gilt."
-	rules add: segments asArray -> aDirectoryName
+	Regel gilt. Die Segmente duerfen Symbole sein, verglichen wird als String."
+	rules add: (segments asArray collect: [ :each | each asString ]) -> aDirectoryName
 ]
 
 { #category : 'as yet unclassified' }
