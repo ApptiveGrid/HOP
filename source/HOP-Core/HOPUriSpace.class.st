@@ -207,7 +207,7 @@ HOPUriSpace >> routeMatcherClass [
 { #category : 'as yet unclassified' }
 HOPUriSpace >> segmentAndMethodForResource: resource andOperation: anOperation [
 	"the segment anOperation hangs at and the http method it is reached with there"
-	^ operations at: { self segmentForResource: resource . anOperation }
+	^ operations cheapAt: { self segmentForResource: resource . anOperation }
 ]
 
 { #category : 'as yet unclassified' }
@@ -268,7 +268,7 @@ HOPUriSpace >> instanceClassesOf: aSegment [
 HOPUriSpace >> segmentsForResourceType: aClass [
 	"all segments the instances of aClass are canonical at"
 
-	^ behaviorSegments at: aClass
+	^ behaviorSegments cheapAt: aClass
 ]
 
 { #category : 'as yet unclassified' }

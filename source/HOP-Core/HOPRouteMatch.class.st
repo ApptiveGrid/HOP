@@ -213,9 +213,8 @@ HOPRouteMatch >> uriSpace: aUriSpace [
 
 { #category : 'accessing' }
 HOPRouteMatch >> variableAt: key [ 
-	^ variables 
-		at: key 
-		
+	"a name the route has no variable for is a mistake in the route and stays loud"
+	^ variables cheapAt: key
 ]
 
 { #category : 'accessing' }
